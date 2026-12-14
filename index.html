@@ -139,6 +139,7 @@ function parse(text){
     else if(di>=0&&rest==="ラベル")W.days[KEYS[di]].label=v;
     else if(di>=0&&rest==="持ち物")W.days[KEYS[di]].bring=list(v);
     else if(di>=0&&rest==="買い物")W.days[KEYS[di]].shop=v||"あり";
+    else if(di>=0&&rest==="買うもの"){W.days[KEYS[di]].buy=list(v);if(!W.days[KEYS[di]].shop)W.days[KEYS[di]].shop="あり";}
     else bad.push("「"+key+"」");
   });
   if(!W.start)bad.unshift("「週：」の行がありません");
@@ -148,7 +149,7 @@ function toText(W){var o=["週："+W.start];
   (W.memo||[]).forEach(function(m){o.push("メモ："+m);});
   if(W.daily&&W.daily.length)o.push("毎日："+W.daily.join("／"));
   KEYS.forEach(function(k,i){var D=W.days[k]||{};if(D.items&&D.items.length)o.push(JP[i]+"："+D.items.join("／"));
-    if(D.label)o.push(JP[i]+"ラベル："+D.label);if(D.bring&&D.bring.length)o.push(JP[i]+"持ち物："+D.bring.join("／"));if(D.shop)o.push(JP[i]+"買い物："+(D.shop===true?"あり":D.shop));});
+    if(D.label)o.push(JP[i]+"ラベル："+D.label);if(D.bring&&D.bring.length)o.push(JP[i]+"持ち物："+D.bring.join("／"));if(D.shop)o.push(JP[i]+"買い物："+(D.shop===true?"あり":D.shop));if(D.buy&&D.buy.length)o.push(JP[i]+"買うもの："+D.buy.join("／"));});
   if(W.optional&&W.optional.length)o.push("できたら："+W.optional.join("／"));
   return o.join("\n");}
 function showSetup(on){var has=!!WEEK;
@@ -178,7 +179,7 @@ function sections(d){
   out.push({id:"own",name:"この日の予定",items:own,canAdd:true});
   out.push({id:"daily",name:"毎日",items:WEEK.daily.map(function(t,i){return {k:d+"|e"+i+"|"+t,t:t};})});
   if(D.bring)out.push({id:"bring",name:"持ち物",items:D.bring.map(function(t,i){return {k:d+"|b"+i+"|"+t,t:t};})});
-  if(D.shop)out.push({id:"shop",name:"買い物リスト"+(typeof D.shop==="string"&&D.shop!=="あり"?"（"+D.shop+"）":""),items:S.shop.map(function(a){return {k:"shop|"+a.id,t:a.t,added:true};}),canAdd:true,shop:true});
+  if(D.shop)out.push({id:"shop",name:"買い物リスト"+(typeof D.shop==="string"&&D.shop!=="あり"?"（"+D.shop+"）":""),items:(D.buy||[]).map(function(t,i){return {k:d+"|s"+i+"|"+t,t:t};}).concat(S.shop.map(function(a){return {k:"shop|"+a.id,t:a.t,added:true};})),canAdd:true,shop:true});
   if(WEEK.optional&&WEEK.optional.length)out.push({id:"opt",name:"できたら（週のどこかで）",items:WEEK.optional.map(function(t,i){return {k:"week|o"+i+"|"+t,t:t};}),week:true});
   return out;}
 
